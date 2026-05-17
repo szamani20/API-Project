@@ -1,0 +1,18 @@
+api:
+  host: 127.0.0.1
+  port: 8000
+
+database:
+  path: data/app.db
+
+github:
+  base_url: https://api.github.com
+  freshness_ttl_seconds: 3600
+  per_page: 100
+  max_pages: 5
+
+openai:
+  summary_model: gpt-5.4-nano
+  tool_call_model: gpt-5.4-mini
+  summary_system_prompt_path: prompts/summary_system_prompt.md
+  tool_call_system_prompt_path: prompts/tool_call_system_prompt.md

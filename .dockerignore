@@ -1,0 +1,35 @@
+# Version control
+.git/
+.gitignore
+
+# Local environment
+.env
+.venv/
+
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Local SQLite files — image starts fresh; host data persists via volume.
+data/*.db
+data/*.db-journal
+
+# IDE / editor
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Not needed inside the image
+docs/
+README.md
+Dockerfile
+.dockerignore
+docker-compose.yml
+.env.example
