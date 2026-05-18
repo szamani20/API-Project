@@ -1,6 +1,4 @@
-# Notes
-
-## Metrics
+# Metrics
 
 The `/repos/{owner}/{name}/stats` endpoint returns aggregate numbers computed over the locally cached subset of commits and pull requests for a repository. Each metric is a simple, derived figure — no text analysis — so the values are easy to reason about and cheap to refresh. The cached subset is capped by pagination (`per_page * max_pages` in `config/config.yaml`), so the numbers describe the recent activity window rather than the project's full history.
 
@@ -19,7 +17,7 @@ The `/repos/{owner}/{name}/stats` endpoint returns aggregate numbers computed ov
 - **`merged_in_last_30_days`** and **`opened_in_last_7_days`** — recent merge and intake rates. Together they hint at whether the project is shipping faster than it is taking on new work, or the other way around.
 - **`avg_hours_to_merge`** — mean turnaround for merged PRs, in hours. A rough proxy for review velocity: tens of hours suggests a healthy review cycle, hundreds suggests bottlenecks.
 
-## Running locally
+# Running locally
 
 Prerequisites: Docker and Docker Compose, plus an OpenAI API key. A GitHub personal access token is optional — without one, the public unauthenticated GitHub API is used (lower rate limit but works for public repositories).
 
@@ -83,7 +81,7 @@ curl -s -X POST http://127.0.0.1:8000/repos/fastapi/fastapi/ask \
      -d '{"question": "How active has this repo been lately?"}'
 ```
 
-## Architecture and main decisions
+# Architecture and main decisions
 
 I structured the service as a FastAPI application in three layers: thin **routers** under `app/routers/` that handle HTTP, **services** under `app/services/` that own the business logic (caching, GitHub fetching via `httpx`, and OpenAI Responses API calls), and a small **persistence layer** under `app/db/` built on SQLAlchemy ORM over SQLite. Shared resources (the GitHub client, the cache-aware `RepoService`, the OpenAI client, and the two LLM services) are constructed once in the FastAPI lifespan and reused across requests. Configuration is split between `config/config.yaml` for non-secret tuning knobs and `.env` for secrets, unified through `pydantic-settings`. Tool definitions for the Q&A endpoint live in `app/tools/registry.py` and are scoped to the request's repository so the model does not have to repeat the owner and name on every call.
 
@@ -95,11 +93,11 @@ A few deliberate choices I made: **uv over pip** for environment management beca
 - **LLM-powered `/ask` endpoint with tool calling.** A second LLM endpoint accepts a free-form natural-language question alongside the repository coordinates and answers it by invoking a small set of pre-defined tools (`get_repository_overview`, `list_commits`, `list_pull_requests`) against the local cache. The model decides which tools to call, and the service synthesises a final answer from the results, bounded by a maximum-iteration safety cap.
 - **Containerization with Docker.** A `Dockerfile` and `docker-compose.yml` package the API, its dependencies, and a host-mounted `./data/` volume for SQLite persistence into a single command to launch. After cloning the repo and creating `.env`, `docker compose up --build` is the entire path from zero to a running service.
 
-## What I'd do next
+# What I'd do next
 
 Two areas I would prioritise with another day. First, **guardrails around the LLM surface**: input validation on the `/ask` question (length caps and a prompt-injection screen for instructions that try to override the system prompt), plus output checks on both LLM endpoints — schema validation already runs on the summary, but a quick toxicity and PII pass on the free-form `/ask` response would harden it for less-trusted callers. Second, **API hardening**: per-client rate limiting to protect the OpenAI budget from misuse or runaway loops, and an API key or bearer-token gate on the endpoints so the deployment can be exposed beyond `localhost` safely.
 
 
-## What I used AI for
+# What I used AI for
 
 I used ChatGPT for initial brainstorming around the metrics and compelling insights that could potentially be extracted from GitHub. I also used it to evaluate technology choices, such as uv vs. pip, for this project. Once I had a rough plan for the metrics, technologies, and overall approach, I switched to Claude for implementation assistance. I built the project in several iterative steps, focusing on one logical component at a time. At each stage, I thoroughly described an isolated subsystem with as much detail as possible and asked Claude to generate the corresponding implementation code. I then tested each module in isolation, refined parts of the code to better match my preferences, retested, and proceeded to the next component. I continued this iterative process until the project was fully implemented—primarily with Claude’s assistance, but with significant modifications and improvements made by me.
